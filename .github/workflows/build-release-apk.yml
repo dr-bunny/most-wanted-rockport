@@ -1,4 +1,4 @@
-name: Build & Release 517MB Android APK
+name: Build and Release 517MB Android APK
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Bake 515MB 2K PBR & 48kHz WAV Packs and Build Signed APK
+      - name: Bake 515MB 2K PBR and 48kHz WAV Packs and Build Signed APK
         run: |
           set -euo pipefail
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -30,7 +30,6 @@ jobs:
           PLATFORM_JAR="$PLATFORM_DIR/android.jar"
           echo "Using BUILD_TOOLS=$BUILD_TOOLS, PLATFORM_JAR=$PLATFORM_JAR"
 
-          # Bake genuine >515MB 2K PBR texture sets, 6-face CubeMaps & 48kHz stereo WAV soundtrack
           g++ -O3 -std=c++17 -pthread tools/bake_assets.cpp -o tools/bake_assets
           ./tools/bake_assets app/src/main/assets/www/packs
 
@@ -49,7 +48,6 @@ jobs:
 
           javac -source 17 -target 17 -cp "$PLATFORM_JAR" -d build_ci/classes $(find build_ci/gen -name "*.java")
 
-          # Compile MainActivity.kt with preinstalled kotlinc
           KOTLIN_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")"
           KOTLIN_STDLIB="$KOTLIN_HOME/lib/kotlin-stdlib.jar"
           kotlinc -jvm-target 17 -classpath "$PLATFORM_JAR:build_ci/classes" -d build_ci/classes \
@@ -81,18 +79,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          cat > release_notes.md <<'NOTES'
+          ### Download & Install on Android
+          Download **MostWantedRockport-v2.0.apk** (~517 MB, Android 7.0-15, OpenGL ES 3.0) and sideload it directly onto your Android device.
+
+          ### v2.0 Highlights
+          - **Rainy Neon Dusk WebGL2 PBR Engine:** 6-face CubeMap reflections, normal/roughness-mapped wet tarmac with rain ripples, Contact AO + 9-tap PCF shadows, volumetric headlight beams, red LED taillight ribbons, 3D rain streaks, camera raindrops, and dual-pass wide HDR Neon Bloom.
+          - **Smooth Sculpted 3D Cars:** Multi-ring smooth-shaded Bezier bodies for 5 hero cars + 3 police units, translucent glass cabins with rollcage/seats/dashboard, 24-segment wheels with Brembo calipers, and exhaust backfire flames.
+          - **NFS Most Wanted (2005) Weighty Slip-Angle Physics:** True 2D slip-angle velocity vectors, 4-wheel spring-damper suspension (squat/dive/roll/rebound), Drift-Exit Boost, Dynamic Apex Camera, and optional Manual Gas toggle.
+          - **515+ MB Streamed High-Res Packs:** Pre-baked 2K PBR albedo/normal/roughness/facade/billboard textures, 6-face 1K CubeMaps, 2K car liveries, and 4 full 48kHz stereo WAV racing soundtracks + stereo rain storm ambience.
+          NOTES
           if gh release view v2.0.0 >/dev/null 2>&1; then
             gh release upload v2.0.0 dist/MostWantedRockport-v2.0.apk --clobber
           else
             gh release create v2.0.0 dist/MostWantedRockport-v2.0.apk \
               --target "${{ github.ref_name }}" \
               --title "Most Wanted: Rockport Legends v2.0 (Rainy Neon Dusk Edition)" \
-              --notes "### Download & Install on Android
-Download **MostWantedRockport-v2.0.apk** (~517 MB, Android 7.0-15, OpenGL ES 3.0) and sideload it directly onto your Android device.
-
-### v2.0 Highlights
-- **Rainy Neon Dusk WebGL2 PBR Engine:** 6-face CubeMap reflections, normal/roughness-mapped wet tarmac with rain ripples, Contact AO + 9-tap PCF shadows, volumetric headlight beams, red LED taillight ribbons, 3D rain streaks, camera raindrops, and dual-pass wide HDR Neon Bloom.
-- **Smooth Sculpted 3D Cars:** Multi-ring smooth-shaded Bezier bodies for 5 hero cars + 3 police units, translucent glass cabins with rollcage/seats/dashboard, 24-segment wheels with Brembo calipers, and exhaust backfire flames.
-- **NFS Most Wanted (2005) Weighty Slip-Angle Physics:** True 2D slip-angle velocity vectors, 4-wheel spring-damper suspension (squat/dive/roll/rebound), Drift-Exit Boost, Dynamic Apex Camera, and optional Manual Gas toggle.
-- **515+ MB Streamed High-Res Packs:** Pre-baked 2K PBR albedo/normal/roughness/facade/billboard textures, 6-face 1K CubeMaps, 2K car liveries, and 4 full 48kHz stereo WAV racing soundtracks + stereo rain storm ambience."
+              --notes-file release_notes.md
           fi
