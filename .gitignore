@@ -1,0 +1,11 @@
+# Build outputs & baked binary packs (generated via tools/bake_assets.cpp + build_apk_offline.sh)
+build_offline/
+build/
+app/build/
+.gradle/
+dist/
+debug.keystore
+tools/bake_assets
+app/src/main/assets/www/packs/
+*.apk
+*.idsig

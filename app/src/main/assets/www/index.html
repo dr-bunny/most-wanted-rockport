@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Most Wanted: Rockport Legends</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- MAIN MENU SCREEN -->
+  <div id="screen-menu" class="screen active">
+    <div class="top-bar">
+      <div class="brand-lockup">
+        <span class="brand-kicker">ROCKPORT UNDERGROUND // BLACKLIST EDITION</span>
+        <h1 class="brand-title">MOST WANTED</h1>
+      </div>
+      <div class="wallet-strip">
+        <div class="pill"><span class="pill-label">CASH</span><span id="menu-cash" class="pill-val amber">$22,000</span></div>
+        <div class="pill"><span class="pill-label">BOUNTY</span><span id="menu-bounty" class="pill-val cyan">15,000</span></div>
+        <div class="pill"><span class="pill-label">BLACKLIST</span><span id="menu-rank" class="pill-val">#6</span></div>
+      </div>
+    </div>
+
+    <div class="menu-body">
+      <div class="menu-nav">
+        <button class="btn primary" id="btn-blacklist">
+          <span>BLACKLIST CAREER</span>
+          <span class="btn-sub">#5 → #1 RIVALS</span>
+        </button>
+        <button class="btn" id="btn-quickrace">
+          <span>QUICK RACE</span>
+          <span class="btn-sub">3 TRACKS</span>
+        </button>
+        <button class="btn danger" id="btn-pursuit">
+          <span>FREE PURSUIT</span>
+          <span class="btn-sub">HEAT 1–5</span>
+        </button>
+        <button class="btn" id="btn-garage">
+          <span>3D GARAGE &amp; TUNING</span>
+          <span class="btn-sub">5 CARS</span>
+        </button>
+        <button class="btn small" id="btn-settings">
+          <span>GRAPHICS &amp; CONTROLS</span>
+          <span class="btn-sub" id="menu-quality-tag">HIGH</span>
+        </button>
+      </div>
+
+      <div class="car-spotlight">
+        <h3 id="spot-name">Bavaria M3-R GTR</h3>
+        <div class="sub" id="spot-class">HERO GT COUPE</div>
+        <div class="stat-row"><span>TOP SPEED</span><div class="stat-bar"><div id="spot-spd" class="stat-fill" style="width:82%"></div></div></div>
+        <div class="stat-row"><span>ACCEL</span><div class="stat-bar"><div id="spot-acc" class="stat-fill" style="width:78%"></div></div></div>
+        <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><div id="spot-hnd" class="stat-fill" style="width:80%"></div></div></div>
+        <div class="key-hint" style="margin-top:8px;">DRAG TO ORBIT CAR • KEYS: A/D STEER • SPACE DRIFT • SHIFT NITRO • X SLOW-MO</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D GARAGE SCREEN -->
+  <div id="screen-garage" class="screen panel-screen">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">ROCKPORT SAFEHOUSE GARAGE</div>
+        <div class="key-hint">DRAG LEFT AREA TO INSPECT 3D CAR • ALL MODELS &amp; LIVERIES GENERATED LIVE</div>
+      </div>
+      <div class="wallet-strip">
+        <div class="pill"><span class="pill-label">CASH</span><span id="garage-cash" class="pill-val amber">$22,000</span></div>
+        <button class="btn small" id="btn-garage-back"><span>BACK</span></button>
+      </div>
+    </div>
+    <div class="garage-content">
+      <div class="garage-left">
+        <div class="car-spotlight" style="width:100%;">
+          <h3 id="gar-car-name">Bavaria M3-R GTR</h3>
+          <div class="sub" id="gar-car-class">HERO GT COUPE</div>
+          <div class="stat-row"><span>TOP SPEED</span><div class="stat-bar"><div id="gar-spd" class="stat-fill"></div></div></div>
+          <div class="stat-row"><span>ACCEL</span><div class="stat-bar"><div id="gar-acc" class="stat-fill"></div></div></div>
+          <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><div id="gar-hnd" class="stat-fill"></div></div></div>
+          <div id="gar-buy-wrap" style="margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="garage-panel">
+        <div class="tab-row">
+          <button class="tab-btn active" data-tab="cars">CARS</button>
+          <button class="tab-btn" data-tab="visuals">VISUALS</button>
+          <button class="tab-btn" data-tab="tuning">TUNING</button>
+        </div>
+        <div id="garage-tab-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLACKLIST CAREER SCREEN -->
+  <div id="screen-blacklist" class="screen panel-screen">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">BLACKLIST #5 → #1</div>
+        <div class="key-hint" id="bl-summary">EARN BOUNTY &amp; WRECK COPS TO UNLOCK RIVAL DUELS</div>
+      </div>
+      <button class="btn small" id="btn-bl-back"><span>BACK</span></button>
+    </div>
+    <div id="blacklist-cards" class="card-scroll"></div>
+  </div>
+
+  <!-- QUICK RACE / FREE PURSUIT TRACK PICKER -->
+  <div id="screen-select" class="screen panel-screen">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title" id="select-title">SELECT ROCKPORT CIRCUIT</div>
+        <div class="key-hint" id="select-sub">PICK A TRACK TO LAUNCH IMMEDIATELY</div>
+      </div>
+      <button class="btn small" id="btn-select-back"><span>BACK</span></button>
+    </div>
+    <div id="heat-picker-bar" style="display:none;pointer-events:auto;margin-bottom:10px;align-items:center;gap:10px;">
+      <span class="section-lbl" style="margin:0;">STARTING HEAT LEVEL:</span>
+      <div class="seg-group" id="heat-seg-group">
+        <button class="seg-btn" data-heat="1">HEAT 1</button>
+        <button class="seg-btn active" data-heat="2">HEAT 2</button>
+        <button class="seg-btn" data-heat="3">HEAT 3</button>
+        <button class="seg-btn" data-heat="4">HEAT 4</button>
+        <button class="seg-btn" data-heat="5">HEAT 5</button>
+      </div>
+    </div>
+    <div id="track-cards" class="card-scroll"></div>
+  </div>
+
+  <!-- RACING & PURSUIT HUD -->
+  <div id="screen-hud" class="screen">
+    <div class="hud-top">
+      <div class="hud-left-stack">
+        <div id="minimap-wrap"><canvas id="minimap-canvas" width="160" height="160"></canvas></div>
+        <div class="race-telemetry">
+          <div class="tel-box" id="tel-pos-box"><div class="tel-lbl">POS</div><div class="tel-val" id="hud-pos">1/4</div></div>
+          <div class="tel-box" id="tel-lap-box"><div class="tel-lbl">LAP</div><div class="tel-val" id="hud-lap">1/2</div></div>
+          <div class="tel-box"><div class="tel-lbl">BOUNTY</div><div class="tel-val" id="hud-bounty" style="color:#fbbf24;">0</div></div>
+        </div>
+      </div>
+
+      <div id="pursuit-hud" class="pursuit-hud">
+        <div class="pursuit-row">
+          <span class="heat-badge" id="hud-heat">HEAT 1</span>
+          <span id="hud-pursuit-status">PURSUIT ACTIVE</span>
+          <span id="hud-cops-count">2 UNITS</span>
+        </div>
+        <div class="pursuit-bar"><div id="hud-pursuit-fill" class="pursuit-bar-fill"></div></div>
+      </div>
+
+      <div class="hud-top-right">
+        <button class="icon-btn" id="btn-cam">CAM</button>
+        <button class="icon-btn" id="btn-pause">PAUSE</button>
+      </div>
+    </div>
+
+    <div id="hud-banner">
+      <div id="hud-banner-title">GO!</div>
+      <div id="hud-banner-sub">BURN RUBBER</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="steer-pad">
+        <button class="touch-btn" id="btn-left">◀<span>LEFT</span></button>
+        <button class="touch-btn" id="btn-right">▶<span>RIGHT</span></button>
+      </div>
+
+      <div class="speedo-cluster">
+        <div class="speed-readout">
+          <div id="hud-speed">0</div>
+          <div class="speed-unit">KM/H</div>
+        </div>
+        <div class="gear-box" id="hud-gear">1</div>
+        <div class="gauge-stack">
+          <div class="gauge-lbl"><span>RPM</span><span id="hud-rpm-txt">2.0K</span></div>
+          <div class="gauge-track"><div id="hud-rpm-bar" class="gauge-fill rpm" style="width:20%"></div></div>
+          <div class="gauge-lbl"><span>NITROUS</span></div>
+          <div class="gauge-track"><div id="hud-nitro-bar" class="gauge-fill nitro" style="width:65%"></div></div>
+          <div class="gauge-lbl"><span>SPEEDBREAKER</span></div>
+          <div class="gauge-track"><div id="hud-sb-bar" class="gauge-fill sb" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="action-cluster">
+        <button class="act-btn slow" id="btn-slow">SLOW<br/>MO</button>
+        <button class="act-btn drift" id="btn-drift">BRAKE<br/>DRIFT</button>
+        <button class="act-btn nitro" id="btn-nitro">N2O<br/>BOOST</button>
+        <button class="act-btn" id="btn-gas" style="display:none;border-color:#22c55e;color:#86efac;">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS / PAUSE / RESULTS -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- Ordered Classic Scripts (100% offline-compatible with Android WebView file://) -->
+  <script src="js/math.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/car_gen.js"></script>
+  <script src="js/track_gen.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
